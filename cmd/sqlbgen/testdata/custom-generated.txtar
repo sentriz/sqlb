@@ -37,8 +37,8 @@ func (Membership) IsGenerated(c string) bool {
 	return false
 }
 
-func (m Membership) Values() []sql.NamedArg {
-	return []sql.NamedArg{sql.Named("user_id", m.UserID), sql.Named("team_id", m.TeamID), sql.Named("role", m.Role)}
+func (m Membership) Values(buf []sql.NamedArg) []sql.NamedArg {
+	return append(buf, sql.Named("user_id", m.UserID), sql.Named("team_id", m.TeamID), sql.Named("role", m.Role))
 }
 
 func (m *Membership) ScanFrom(columns []string, rows *sql.Rows, buf []any) error {

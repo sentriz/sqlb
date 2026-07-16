@@ -183,7 +183,7 @@ type SQLer interface {
 // Updatable represents a type that can provide column values for updates.
 type Updatable interface {
 	IsGenerated(column string) bool
-	Values() []sql.NamedArg
+	Values(buf []sql.NamedArg) []sql.NamedArg
 }
 
 // UpdateSQL builds a [SQLer] representing an UPDATE for an [Updatable] item.
@@ -191,7 +191,7 @@ type Updatable interface {
 func UpdateSQL(item Updatable) SQLer {
 	var set bool
 	var b Query
-	for _, v := range item.Values() {
+	for _, v := range item.Values(nil) {
 		if item.IsGenerated(v.Name) {
 			continue
 		}
@@ -208,7 +208,7 @@ func UpdateSQL(item Updatable) SQLer {
 // Insertable represents a type that can provide column values for insertion.
 type Insertable interface {
 	IsGenerated(column string) bool
-	Values() []sql.NamedArg
+	Values(buf []sql.NamedArg) []sql.NamedArg
 }
 
 // InsertSQL builds a [SQLer] representing an INSERT for one or more [Insertable] items.
@@ -220,10 +220,10 @@ func InsertSQL[T Insertable](items ...T) SQLer {
 	}
 
 	first := items[0]
-	firstValues := first.Values()
+	buf := first.Values(nil)
 
-	columns := make([]string, 0, len(firstValues))
-	for _, v := range firstValues {
+	columns := make([]string, 0, len(buf))
+	for _, v := range buf {
 		if first.IsGenerated(v.Name) {
 			continue
 		}
@@ -236,7 +236,8 @@ func InsertSQL[T Insertable](items ...T) SQLer {
 	rows := make([]string, len(items))
 	values := make([]any, 0, len(columns)*len(items))
 	for i, item := range items {
-		for _, v := range item.Values() {
+		buf = item.Values(buf[:0])
+		for _, v := range buf {
 			if item.IsGenerated(v.Name) {
 				continue
 			}

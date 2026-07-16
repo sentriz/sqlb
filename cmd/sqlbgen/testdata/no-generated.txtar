@@ -34,8 +34,8 @@ func (Event) IsGenerated(c string) bool {
 	return false
 }
 
-func (e Event) Values() []sql.NamedArg {
-	return []sql.NamedArg{sql.Named("timestamp", e.Timestamp), sql.Named("type", e.Type), sql.Named("data", e.Data)}
+func (e Event) Values(buf []sql.NamedArg) []sql.NamedArg {
+	return append(buf, sql.Named("timestamp", e.Timestamp), sql.Named("type", e.Type), sql.Named("data", e.Data))
 }
 
 func (e *Event) ScanFrom(columns []string, rows *sql.Rows, buf []any) error {

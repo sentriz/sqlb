@@ -822,8 +822,8 @@ func (Task) IsGenerated(c string) bool {
 	return c == "id"
 }
 
-func (t Task) Values() []sql.NamedArg {
-	return []sql.NamedArg{sql.Named("id", t.ID), sql.Named("name", t.Name), sql.Named("age", t.Age)}
+func (t Task) Values(buf []sql.NamedArg) []sql.NamedArg {
+	return append(buf, sql.Named("id", t.ID), sql.Named("name", t.Name), sql.Named("age", t.Age))
 }
 
 func (t *Task) ScanFrom(columns []string, rows *sql.Rows, buf []any) error {

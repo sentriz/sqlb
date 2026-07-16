@@ -142,12 +142,12 @@ func writeType(w io.Writer, tc typeConfig, fields []string) {
 	fmt.Fprintf(w, "\treturn false\n")
 	fmt.Fprintf(w, "}\n")
 
-	fmt.Fprintf(w, "\nfunc (%s %s) Values() []sql.NamedArg {\n", r, tc.name)
+	fmt.Fprintf(w, "\nfunc (%s %s) Values(buf []sql.NamedArg) []sql.NamedArg {\n", r, tc.name)
 	var namedArgs []string
 	for _, f := range fields {
 		namedArgs = append(namedArgs, fmt.Sprintf("sql.Named(\"%s\", %s.%s)", toSnake(f), r, f))
 	}
-	fmt.Fprintf(w, "\treturn []sql.NamedArg{%s}\n", strings.Join(namedArgs, ", "))
+	fmt.Fprintf(w, "\treturn append(buf, %s)\n", strings.Join(namedArgs, ", "))
 	fmt.Fprintf(w, "}\n")
 
 	fmt.Fprintf(w, "\nfunc (%s *%s) ScanFrom(columns []string, rows *sql.Rows, buf []any) error {\n", r, tc.name)
